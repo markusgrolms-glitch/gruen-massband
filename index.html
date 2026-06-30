@@ -72,11 +72,15 @@
   .btnrow{display:flex; gap:10px; margin-top:12px;}
   .btnrow .btn{margin:0;}
 
-  .adjust{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px;}
-  .adjust button{width:54px; height:54px; border-radius:50%; border:2px solid var(--line);
-    background:#fff; font-size:26px; font-weight:700; color:var(--green-d); cursor:pointer;}
+  .adjust{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; flex-wrap:wrap;}
+  .adjust button{width:48px; height:48px; border-radius:50%; border:2px solid var(--line);
+    background:#fff; font-size:24px; font-weight:700; color:var(--green-d); cursor:pointer;}
+  .adjust button.fine{font-size:16px; border-color:#cfe6d8; color:var(--green-l);}
   .adjust button:active{background:#eef5f1;}
-  .adjust span{font-size:14px; color:var(--muted);}
+  .adjust span{font-size:13px; color:var(--muted);}
+  .adjust .sep{color:#d8e4dd; font-size:18px;}
+
+  .remain.near{color:var(--red); font-weight:800; font-size:19px;}
 
   h2{font-size:14px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:0 0 12px;}
 
@@ -150,8 +154,12 @@
 
     <div class="adjust" id="adjustBox" style="display:none">
       <button id="minus">–</button>
-      <span>Schritte korrigieren</span>
+      <span>Schritte</span>
       <button id="plus">+</button>
+      <span class="sep">|</span>
+      <button id="fineMinus" class="fine">−¼</button>
+      <span>Feinjust. (0,25 m)</span>
+      <button id="finePlus" class="fine">+¼</button>
     </div>
 
     <div class="btnrow" id="saveRow" style="display:none">
@@ -241,23 +249,34 @@ let sens   = parseFloat(localStorage.getItem(LS.sens))   || 1.2;  // Schwelle m/
 let steps = 0, measuring = false, calMode = false;
 let grav = 9.81, armed = true, lastStep = 0;
 let target = 0, reached = false;
+let fineAdj = 0, warned = false;          // Feinjustierung (m) & Vorwarnung
+const WARN_AT = 0.6;                       // ab dieser Restdistanz: Vorwarnung
 let hist = JSON.parse(localStorage.getItem(LS.hist) || "[]");
 
 // ---------- Helfer ----------
 const fmt = n => n.toFixed(1).replace(".", ",");
 const stepsToM = s => (s * stride) / 100;
+const currentMeters = () => stepsToM(steps) + fineAdj;   // inkl. Feinjustierung
 
 function refreshDisplay(){
-  const m = stepsToM(steps);
+  const m = currentMeters();
+  const rem = $("#remain");
   $("#mVal").textContent = fmt(m);
   $("#stepVal").textContent = steps;
   $("#strideVal").textContent = Math.round(stride);
   $("#feetVal").textContent = Math.round(m * 3.281) + " ft";
+  rem.classList.remove("near");
 
   if(target > 0){
     const left = target - m;
     if(left > 0.001){
-      $("#remain").textContent = "noch " + fmt(left) + " m bis " + fmt(target) + " m";
+      if(left <= WARN_AT){
+        rem.classList.add("near");
+        rem.textContent = "⚠︎ Gleich da – noch " + fmt(left) + " m · kleine Schritte!";
+        if(measuring && !warned) signalNear();
+      } else {
+        rem.textContent = "noch " + fmt(left) + " m bis " + fmt(target) + " m";
+      }
     } else {
       $("#remain").textContent = "Ziel " + fmt(target) + " m erreicht – Ball ablegen!";
       if(measuring && !reached) signalReached();
@@ -265,6 +284,12 @@ function refreshDisplay(){
   } else {
     $("#remain").textContent = "";
   }
+}
+
+// Sanfte Vorwarnung kurz vor dem Ziel (einmalig)
+function signalNear(){
+  warned = true;
+  if(navigator.vibrate) navigator.vibrate(40);
 }
 
 function signalReached(){
@@ -340,7 +365,7 @@ async function ensureMotion(){
 async function startMeasure(){
   try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch(e){}
   const ok = await ensureMotion();
-  steps = 0; armed = true; lastStep = 0; grav = 9.81; reached = false;
+  steps = 0; armed = true; lastStep = 0; grav = 9.81; reached = false; fineAdj = 0; warned = false;
   $("#measureCard").classList.remove("reached");
   refreshDisplay();
   measuring = true;
@@ -358,16 +383,18 @@ function stopMeasure(){
   $("#pulse").classList.remove("live");
   $("#mainBtn").textContent = "▶︎ Neue Messung";
   $("#mainBtn").classList.remove("stop");
-  $("#saveRow").style.display = steps>0 ? "flex" : "none";
-  $("#status").textContent = steps>0 ? "Stimmt's? Korrigiere ggf. mit +/–, dann speichern."
+  $("#saveRow").style.display = (steps>0||fineAdj!==0) ? "flex" : "none";
+  $("#status").textContent = (steps>0||fineAdj!==0) ? "Stimmt's? Mit +/– oder ±¼ feinjustieren, dann speichern."
                                      : "Keine Schritte erkannt.";
 }
 $("#mainBtn").onclick = () => measuring ? stopMeasure() : startMeasure();
 $("#plus").onclick  = () => { steps++; refreshDisplay(); };
 $("#minus").onclick = () => { if(steps>0){ steps--; refreshDisplay(); } };
+$("#finePlus").onclick  = () => { fineAdj += 0.25; refreshDisplay(); };
+$("#fineMinus").onclick = () => { if(currentMeters() >= 0.25){ fineAdj -= 0.25; refreshDisplay(); } };
 
 $("#resetBtn").onclick = () => {
-  steps = 0; reached = false;
+  steps = 0; reached = false; fineAdj = 0; warned = false;
   $("#measureCard").classList.remove("reached");
   refreshDisplay();
   $("#saveRow").style.display = "none";
@@ -376,7 +403,7 @@ $("#resetBtn").onclick = () => {
   $("#status").textContent = 'Ziel wählen oder „frei" – dann Start';
 };
 $("#saveBtn").onclick = () => {
-  addEntry(stepsToM(steps), steps, "");
+  addEntry(currentMeters(), steps, "");
   $("#resetBtn").onclick();
 };
 

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system,"Helvetica Neue",Arial,sans-serif; color:#16271d; margin:0; line-height:1.5; font-size:12px; }
+
+  .hero { background:linear-gradient(135deg,#0b6b3a,#12944f); color:#fff; border-radius:18px; padding:20px 22px; margin-bottom:16px; }
+  .hero .ico{font-size:32px;}
+  .hero h1{margin:5px 0 4px; font-size:22px;}
+  .hero p{margin:0; opacity:.92; font-size:12.5px;}
+  .linkbox{margin-top:12px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:12px; padding:9px 13px; font-size:12.5px; word-break:break-all;}
+  .linkbox b{display:block; font-size:10px; opacity:.85; text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px;}
+  .intro{font-size:12.5px; margin:0 0 14px; color:#33493d;}
+
+  .sec{margin-bottom:14px;}
+  .sec-title{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#0b6b3a; border-bottom:2px solid #e2ece6; padding-bottom:5px; margin-bottom:10px;}
+  .sec-title .badge{font-size:17px;}
+
+  .cols{display:flex; gap:14px; align-items:flex-start;}
+  .cols .steps{flex:1;}
+  .cols .fig{flex:0 0 168px;}
+
+  .step{display:flex; gap:10px; margin-bottom:9px; align-items:flex-start;}
+  .num{flex:0 0 24px; height:24px; border-radius:50%; background:#0b6b3a; color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .step .txt{flex:1;}
+  .step .txt b{color:#0b3d22;}
+
+  figure{margin:0; text-align:center;}
+  figcaption{font-size:10.5px; color:#6b8a78; margin-top:5px; font-weight:600;}
+
+  .tip{background:#eef7f1; border-left:4px solid #12944f; border-radius:8px; padding:11px 13px; font-size:12px; margin-top:6px;}
+  .tip .h{font-weight:800; color:#0b6b3a;}
+  .heart{color:#e63946;}
+  .closing{text-align:center; font-size:12.5px; color:#33493d; margin-top:16px; padding-top:12px; border-top:1px dashed #cde0d5;}
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="ico">⛳️</div>
+    <h1>Dein Grün-Maßband</h1>
+    <p>Entfernungen auf dem Golfgrün ganz einfach abmessen – Schritt für Schritt erklärt. Lass dir ruhig Zeit, es ist kinderleicht. <span class="heart">💚</span></p>
+    <div class="linkbox"><b>Dein Link</b>https://markusgrolms-glitch.github.io/gruen-massband/</div>
+  </div>
+
+  <p class="intro">Hallo mein Schatz, ich habe dir eine kleine Golf-App gemacht. Folge einfach den Schritten von oben nach unten – fertig. 😘</p>
+
+  <!-- TEIL 1 -->
+  <div class="sec">
+    <div class="sec-title"><span class="badge">📲</span> Teil 1 · App aufs iPhone holen <span style="font-weight:500;color:#6b8a78;font-size:11px">(nur einmal nötig)</span></div>
+    <div class="cols">
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div class="txt">Tippe auf den <b>Link</b> oben. Er soll sich in <b>Safari</b> öffnen (blaues Kompass-Symbol 🧭). Falls er in WhatsApp aufgeht: oben rechts auf die drei Punkte → „In Safari öffnen".</div></div>
+        <div class="step"><div class="num">2</div><div class="txt">Die App erscheint mit grünem Golf-Symbol ⛳️ und „Grün-Maßband".</div></div>
+        <div class="step"><div class="num">3</div><div class="txt">Tippe unten auf das <b>Teilen-Symbol</b> – das <b>Viereck mit Pfeil nach oben</b> (rot markiert im Bild).</div></div>
+      </div>
+      <div class="fig">
+        <figure>
+          <!-- Safari mit Teilen-Knopf -->
+          <svg width="168" height="300" viewBox="0 0 168 300" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="156" height="288" rx="26" fill="#1d1d1f"/>
+            <rect x="12" y="12" width="144" height="276" rx="21" fill="#f2f4f6"/>
+            <!-- Adressleiste -->
+            <rect x="24" y="26" width="120" height="22" rx="11" fill="#fff" stroke="#dfe3e6"/>
+            <text x="84" y="41" font-size="9" fill="#7a8a82" text-anchor="middle" font-family="Arial">markusgrolms-glitch…</text>
+            <!-- App-Vorschau -->
+            <rect x="24" y="58" width="120" height="150" rx="12" fill="#0b6b3a"/>
+            <text x="84" y="110" font-size="30" text-anchor="middle">⛳️</text>
+            <text x="84" y="138" font-size="12" fill="#eafff3" text-anchor="middle" font-family="Arial" font-weight="bold">Grün-Maßband</text>
+            <rect x="44" y="156" width="80" height="22" rx="11" fill="#f4b400"/>
+            <text x="84" y="171" font-size="10" fill="#3a2c00" text-anchor="middle" font-family="Arial" font-weight="bold">Start</text>
+            <!-- untere Safari-Leiste -->
+            <line x1="12" y1="248" x2="156" y2="248" stroke="#e2e6e9"/>
+            <text x="34" y="270" font-size="15" fill="#9aa6ad" text-anchor="middle" font-family="Arial">‹</text>
+            <text x="58" y="270" font-size="15" fill="#9aa6ad" text-anchor="middle" font-family="Arial">›</text>
+            <!-- Teilen-Knopf hervorgehoben -->
+            <circle cx="84" cy="265" r="15" fill="none" stroke="#e63946" stroke-width="2.5"/>
+            <g stroke="#0b6b3a" stroke-width="1.8" fill="none">
+              <rect x="79" y="263" width="10" height="9" rx="1.5"/>
+              <line x1="84" y1="256" x2="84" y2="267"/>
+              <path d="M80.5 259.5 L84 256 L87.5 259.5"/>
+            </g>
+            <text x="110" y="270" font-size="13" fill="#9aa6ad" text-anchor="middle" font-family="Arial">▢</text>
+            <text x="134" y="270" font-size="13" fill="#9aa6ad" text-anchor="middle" font-family="Arial">⧉</text>
+          </svg>
+          <figcaption>Schritt 3: auf „Teilen" tippen</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top:6px;">
+      <div class="steps">
+        <div class="step"><div class="num">4</div><div class="txt">Es öffnet sich eine Liste. Scrolle ein Stück nach unten und tippe auf <b>„Zum Home-Bildschirm"</b> (grün markiert im Bild).</div></div>
+        <div class="step"><div class="num">5</div><div class="txt">Oben rechts auf <b>„Hinzufügen"</b> tippen. ✅ Jetzt hast du ein eigenes App-Symbol ⛳️ – wie bei jeder anderen App.</div></div>
+      </div>
+      <div class="fig">
+        <figure>
+          <!-- Teilen-Menü -->
+          <svg width="168" height="190" viewBox="0 0 168 190" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="156" height="178" rx="18" fill="#fff" stroke="#e2e6e9"/>
+            <!-- Zeilen -->
+            <g font-family="Arial" font-size="10" fill="#1d1d1f">
+              <text x="20" y="34">Kopieren</text><text x="146" y="34" text-anchor="end" fill="#9aa6ad">⧉</text>
+              <line x1="18" y1="44" x2="150" y2="44" stroke="#eef1f3"/>
+              <text x="20" y="64">Zur Leseliste</text><text x="146" y="64" text-anchor="end" fill="#9aa6ad">👓</text>
+              <line x1="18" y1="74" x2="150" y2="74" stroke="#eef1f3"/>
+              <text x="20" y="94">Lesezeichen</text><text x="146" y="94" text-anchor="end" fill="#9aa6ad">★</text>
+            </g>
+            <!-- hervorgehobene Zeile -->
+            <rect x="12" y="104" width="144" height="30" rx="8" fill="#e7f6ec"/>
+            <rect x="12.5" y="104.5" width="143" height="29" rx="8" fill="none" stroke="#0b6b3a" stroke-width="1.6"/>
+            <text x="20" y="123" font-family="Arial" font-size="10.5" fill="#0b3d22" font-weight="bold">Zum Home-Bildschirm</text>
+            <text x="146" y="123" text-anchor="end" font-family="Arial" font-size="12" fill="#0b6b3a">⊕</text>
+            <g font-family="Arial" font-size="10" fill="#1d1d1f">
+              <line x1="18" y1="144" x2="150" y2="144" stroke="#eef1f3"/>
+              <text x="20" y="164">Markieren</text><text x="146" y="164" text-anchor="end" fill="#9aa6ad">✎</text>
+            </g>
+          </svg>
+          <figcaption>Schritt 4: „Zum Home-Bildschirm"</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEIL 2 + 3 -->
+  <div class="sec">
+    <div class="sec-title"><span class="badge">▶️</span> Teil 2 · Das erste Mal öffnen</div>
+    <div class="step"><div class="num">6</div><div class="txt">Tippe auf das neue grüne Symbol ⛳️ auf deinem Bildschirm.</div></div>
+    <div class="step"><div class="num">7</div><div class="txt">Beim allerersten Start fragt das iPhone vielleicht: <b>„Zugriff auf Bewegung erlauben?"</b> → tippe auf <b>„Erlauben"</b>. Das braucht die App nur, um deine Schritte zu zählen.</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span class="badge">⛳️</span> Teil 3 · Eine Strecke abmessen</div>
+    <div class="cols">
+      <div class="steps">
+        <div class="step"><div class="num">8</div><div class="txt">Oben dein <b>Ziel</b> wählen, z. B. <b>„5 m"</b>. (Oder „frei" zum einfachen Messen.)</div></div>
+        <div class="step"><div class="num">9</div><div class="txt">Auf den großen grünen Knopf <b>„Start"</b> tippen.</div></div>
+        <div class="step"><div class="num">10</div><div class="txt">Losgehen – ruhige, gleichmäßige Schritte. Die große Zahl <b>zählt live mit</b>.</div></div>
+        <div class="step"><div class="num">11</div><div class="txt">Bei 5 m <b>vibriert das Handy und gibt einen Ton</b> 🔔 – stehen bleiben, Ball ablegen. 🏌️‍♀️</div></div>
+        <div class="step"><div class="num">12</div><div class="txt">Mit <b>„Stopp"</b> beenden, mit <b>„Speichern"</b> merken.</div></div>
+      </div>
+      <div class="fig">
+        <figure>
+          <!-- App in Benutzung -->
+          <svg width="168" height="270" viewBox="0 0 168 270" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="156" height="258" rx="26" fill="#1d1d1f"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b6b3a"/><stop offset="1" stop-color="#0e3d24"/></linearGradient></defs>
+            <rect x="12" y="12" width="144" height="246" rx="21" fill="url(#g)"/>
+            <text x="84" y="38" font-size="13" fill="#eafff3" text-anchor="middle" font-family="Arial" font-weight="bold">⛳️ Grün-Maßband</text>
+            <!-- Ziel-Chips -->
+            <g font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle">
+              <rect x="22" y="50" width="26" height="20" rx="6" fill="#fff"/><text x="35" y="64" fill="#0b6b3a">3 m</text>
+              <rect x="51" y="50" width="26" height="20" rx="6" fill="#f4b400"/><text x="64" y="64" fill="#3a2c00">5 m</text>
+              <rect x="80" y="50" width="26" height="20" rx="6" fill="#fff"/><text x="93" y="64" fill="#0b6b3a">7 m</text>
+              <rect x="109" y="50" width="30" height="20" rx="6" fill="#fff"/><text x="124" y="64" fill="#0b6b3a">10 m</text>
+            </g>
+            <!-- Anzeige -->
+            <rect x="22" y="82" width="124" height="96" rx="14" fill="#fff"/>
+            <text x="84" y="128" font-size="34" fill="#084d2a" text-anchor="middle" font-family="Arial" font-weight="bold">5,0 m</text>
+            <text x="84" y="148" font-size="8.5" fill="#12944f" text-anchor="middle" font-family="Arial" font-weight="bold">Ziel 5,0 m erreicht –</text>
+            <text x="84" y="160" font-size="8.5" fill="#12944f" text-anchor="middle" font-family="Arial" font-weight="bold">Ball ablegen!</text>
+            <text x="84" y="173" font-size="7.5" fill="#6b8a78" text-anchor="middle" font-family="Arial">7 Schritte</text>
+            <!-- Start -->
+            <rect x="22" y="192" width="124" height="32" rx="12" fill="#e63946"/>
+            <text x="84" y="213" font-size="12" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">⏹ Stopp</text>
+            <rect x="22" y="230" width="124" height="20" rx="9" fill="#eef5f1"/>
+            <text x="84" y="244" font-size="9" fill="#0b6b3a" text-anchor="middle" font-family="Arial" font-weight="bold">Speichern</text>
+          </svg>
+          <figcaption>Ziel 5 m erreicht – Ball ablegen</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <span class="h">💡 Einmaliger Tipp für genaue Meter:</span> Ganz unten gibt es „⚙︎ Einstellungen &amp; Kalibrierung". Wenn du dort einmal eine bekannte Strecke (z. B. 10 m) abschreitest, stellt sich die App genau auf deine Schrittlänge ein. Danach stimmen die Meter perfekt.
+  </div>
+
+  <div class="closing">
+    Wenn irgendwas klemmt, ruf mich einfach an – wir machen das zusammen. <span class="heart">💚</span> &nbsp; Viel Spaß auf dem Grün! ⛳️
+  </div>
+
+</body>
+</html>
