@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Grün-Maßband</title>
+
+<!-- iPhone: als App auf den Home-Bildschirm -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maßband">
+<meta name="theme-color" content="#0b6b3a">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b6b3a'/%3E%3Ccircle cx='90' cy='74' r='30' fill='%23eafff3'/%3E%3Crect x='86' y='30' width='8' height='90' fill='%23eafff3'/%3E%3Cpath d='M94 34 L140 50 L94 64 Z' fill='%23e63946'/%3E%3Ctext x='90' y='160' font-size='30' text-anchor='middle' fill='%23eafff3' font-family='Arial' font-weight='bold'%3Em%3C/text%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --green:#0b6b3a; --green-d:#084d2a; --green-l:#12944f;
+    --bg:#0e3d24; --card:#ffffff; --ink:#10271b; --muted:#6b8a78;
+    --line:#e2ece6; --red:#e63946; --gold:#f4b400;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,var(--green) 0%,var(--bg) 100%);
+    color:var(--ink);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-user-select:none; user-select:none;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:14px 16px 40px;}
+  header{display:flex; align-items:center; gap:10px; color:#eafff3; padding:6px 2px 14px;}
+  header .logo{font-size:26px;}
+  header h1{font-size:19px; margin:0; font-weight:700; letter-spacing:.3px;}
+  header small{display:block; font-weight:400; opacity:.8; font-size:12px;}
+
+  .card{background:var(--card); border-radius:20px; padding:20px; margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);}
+
+  /* Großanzeige */
+  .display{text-align:center; padding:8px 0 4px;}
+  .meters{font-size:74px; font-weight:800; line-height:1; color:var(--green-d); letter-spacing:-1px; transition:color .15s;}
+  .meters .unit{font-size:26px; font-weight:600; color:var(--muted); margin-left:4px;}
+  .remain{font-size:17px; font-weight:700; color:var(--green-l); margin-top:8px; min-height:20px;}
+  .substep{font-size:15px; color:var(--muted); margin-top:8px;}
+
+  /* Zielauswahl */
+  .targets{display:flex; gap:8px; margin-bottom:12px;}
+  .targets button{flex:1; border:2px solid var(--line); background:#fff; border-radius:12px;
+    padding:12px 0; font-size:16px; font-weight:700; color:var(--green-d); cursor:pointer;}
+  .targets button.on{background:var(--green); color:#fff; border-color:var(--green);}
+
+  /* Ziel erreicht */
+  #measureCard.reached{animation:flash .5s 3; background:#d8f5e3;}
+  #measureCard.reached .meters{color:var(--red);}
+  @keyframes flash{50%{background:#a9f0c6;}}
+  .substep b{color:var(--ink);}
+  .feet{font-size:13px; color:var(--muted); margin-top:2px;}
+
+  .pulse{display:inline-block; width:11px; height:11px; border-radius:50%; background:#c7d6cd; margin-right:6px; vertical-align:middle;}
+  .pulse.live{background:var(--red); animation:bl .9s infinite;}
+  @keyframes bl{50%{opacity:.25;}}
+  .statusrow{text-align:center; font-size:13px; color:var(--muted); margin-bottom:14px; min-height:18px;}
+
+  /* Buttons */
+  .btn{display:block; width:100%; border:0; border-radius:16px; padding:18px; font-size:19px;
+    font-weight:700; color:#fff; background:var(--green); cursor:pointer; transition:transform .06s, filter .15s;}
+  .btn:active{transform:scale(.98);}
+  .btn.stop{background:var(--red);}
+  .btn.ghost{background:#eef5f1; color:var(--green-d);}
+  .btn.gold{background:var(--gold); color:#3a2c00;}
+  .btn:disabled{opacity:.5;}
+  .btnrow{display:flex; gap:10px; margin-top:12px;}
+  .btnrow .btn{margin:0;}
+
+  .adjust{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px;}
+  .adjust button{width:54px; height:54px; border-radius:50%; border:2px solid var(--line);
+    background:#fff; font-size:26px; font-weight:700; color:var(--green-d); cursor:pointer;}
+  .adjust button:active{background:#eef5f1;}
+  .adjust span{font-size:14px; color:var(--muted);}
+
+  h2{font-size:14px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:0 0 12px;}
+
+  label{font-size:14px; color:var(--ink); display:block; margin-bottom:6px; font-weight:600;}
+  .field{margin-bottom:16px;}
+  input[type=number],input[type=text]{width:100%; padding:13px; border:2px solid var(--line);
+    border-radius:12px; font-size:17px; color:var(--ink); -webkit-user-select:text; user-select:text; background:#fbfdfc;}
+  input:focus{outline:none; border-color:var(--green-l);}
+  .row2{display:flex; gap:10px;} .row2 .field{flex:1;}
+
+  .slider{width:100%; margin:6px 0;}
+  .hint{font-size:12px; color:var(--muted); margin-top:-8px; margin-bottom:14px; line-height:1.4;}
+
+  /* Verlauf */
+  .hist{list-style:none; margin:0; padding:0;}
+  .hist li{display:flex; align-items:center; justify-content:space-between; padding:13px 4px;
+    border-bottom:1px solid var(--line);}
+  .hist li:last-child{border-bottom:0;}
+  .hist .d{font-size:20px; font-weight:800; color:var(--green-d);}
+  .hist .meta{font-size:12px; color:var(--muted); margin-top:2px;}
+  .hist .lbl{font-size:14px; font-weight:600;}
+  .hist .del{border:0; background:transparent; color:var(--red); font-size:20px; padding:6px 8px; cursor:pointer;}
+  .empty{text-align:center; color:var(--muted); font-size:14px; padding:18px 0;}
+
+  .summary{display:flex; gap:10px; margin-bottom:14px;}
+  .summary .box{flex:1; background:#eef5f1; border-radius:14px; padding:12px; text-align:center;}
+  .summary .box b{display:block; font-size:22px; color:var(--green-d);}
+  .summary .box small{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px;}
+
+  details{margin-top:2px;} summary{cursor:pointer; font-weight:700; color:var(--green-d); padding:4px 0;}
+  summary::-webkit-details-marker{color:var(--green-l);}
+
+  .toggle{display:flex; background:#eef5f1; border-radius:12px; padding:4px; margin-bottom:16px;}
+  .toggle button{flex:1; border:0; background:transparent; padding:10px; border-radius:9px;
+    font-size:15px; font-weight:600; color:var(--muted); cursor:pointer;}
+  .toggle button.on{background:#fff; color:var(--green-d); box-shadow:0 2px 6px rgba(0,0,0,.08);}
+
+  .foot{text-align:center; color:#cfe8da; font-size:12px; margin-top:6px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo">⛳️</span>
+    <div><h1>Grün-Maßband<small>Distanz abschreiten · in Metern</small></h1></div>
+  </header>
+
+  <!-- MESSEN -->
+  <div class="card" id="measureCard">
+    <h2>Zieldistanz</h2>
+    <div class="targets" id="targets">
+      <button data-t="3">3 m</button>
+      <button data-t="5">5 m</button>
+      <button data-t="7">7 m</button>
+      <button data-t="10">10 m</button>
+      <button data-t="0" class="on">frei</button>
+    </div>
+    <div class="field" style="margin-bottom:18px">
+      <input type="number" id="targetInput" inputmode="decimal" step="0.5" placeholder="eigene Distanz in m, z. B. 4,5">
+    </div>
+
+    <div class="display">
+      <div class="meters"><span id="mVal">0,0</span><span class="unit">m</span></div>
+      <div class="remain" id="remain"></div>
+      <div class="substep"><span id="stepVal">0</span> Schritte · Schrittlänge <b id="strideVal">75</b> cm</div>
+      <div class="feet" id="feetVal">0 ft</div>
+    </div>
+    <div class="statusrow"><span class="pulse" id="pulse"></span><span id="status">Ziel wählen oder „frei" – dann Start</span></div>
+
+    <button class="btn" id="mainBtn">▶︎ Start – jetzt abschreiten</button>
+
+    <div class="adjust" id="adjustBox" style="display:none">
+      <button id="minus">–</button>
+      <span>Schritte korrigieren</span>
+      <button id="plus">+</button>
+    </div>
+
+    <div class="btnrow" id="saveRow" style="display:none">
+      <button class="btn ghost" id="resetBtn">Verwerfen</button>
+      <button class="btn gold" id="saveBtn">Speichern</button>
+    </div>
+  </div>
+
+  <!-- MANUELL -->
+  <div class="card">
+    <h2>Manuell eintragen</h2>
+    <div class="toggle">
+      <button id="tabM" class="on">Meter</button>
+      <button id="tabS">Schritte</button>
+    </div>
+    <div class="field" id="manMBox">
+      <label>Distanz in Metern</label>
+      <input type="number" id="manM" inputmode="decimal" placeholder="z. B. 4,5" step="0.1">
+    </div>
+    <div class="field" id="manSBox" style="display:none">
+      <label>Anzahl Schritte</label>
+      <input type="number" id="manS" inputmode="numeric" placeholder="z. B. 6">
+    </div>
+    <div class="field">
+      <label>Notiz (optional)</label>
+      <input type="text" id="manNote" placeholder="z. B. Chip Bahn 7, Bunker">
+    </div>
+    <button class="btn" id="manSave">Eintragen</button>
+  </div>
+
+  <!-- VERLAUF -->
+  <div class="card">
+    <h2>Verlauf</h2>
+    <div class="summary">
+      <div class="box"><b id="sumCount">0</b><small>Messungen</small></div>
+      <div class="box"><b id="sumAvg">–</b><small>Ø Distanz</small></div>
+      <div class="box"><b id="sumMax">–</b><small>Längste</small></div>
+    </div>
+    <ul class="hist" id="hist"></ul>
+    <div class="empty" id="histEmpty">Noch keine Messungen.</div>
+    <button class="btn ghost" id="clearBtn" style="margin-top:14px; display:none">Verlauf löschen</button>
+  </div>
+
+  <!-- EINSTELLUNGEN -->
+  <div class="card">
+    <details>
+      <summary>⚙︎ Einstellungen &amp; Kalibrierung</summary>
+      <div style="margin-top:16px">
+        <div class="row2">
+          <div class="field">
+            <label>Schrittlänge (cm)</label>
+            <input type="number" id="strideInput" inputmode="numeric" value="75">
+          </div>
+          <div class="field">
+            <label>Empfindlichkeit</label>
+            <input type="range" min="0.7" max="2.4" step="0.1" value="1.2" id="sens" class="slider">
+          </div>
+        </div>
+        <div class="hint">Empfindlichkeit höher (Regler nach links), wenn Schritte fehlen; niedriger, wenn zu viel gezählt wird.</div>
+
+        <h2 style="margin-top:6px">Schrittlänge automatisch ermitteln</h2>
+        <div class="hint" style="margin-top:0">Bekannte Strecke (z. B. 10 m) eingeben, Start tippen, abschreiten, Stopp. Die App berechnet deine Schrittlänge.</div>
+        <div class="field">
+          <label>Bekannte Strecke (m)</label>
+          <input type="number" id="calM" inputmode="decimal" value="10" step="0.5">
+        </div>
+        <button class="btn ghost" id="calBtn">▶︎ Kalibrierung starten</button>
+        <div class="statusrow" id="calStatus" style="margin-top:10px; min-height:0"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="foot">
+    Tipp: In Safari teilen → „Zum Home-Bildschirm" — dann läuft's wie eine echte App.<br>
+    Schritte zählen funktioniert am besten mit dem iPhone in Hosentasche oder fest in der Hand.
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const LS = { hist:"gm_hist", stride:"gm_stride", sens:"gm_sens" };
+
+// ---------- Zustand ----------
+let stride = parseFloat(localStorage.getItem(LS.stride)) || 75;   // cm
+let sens   = parseFloat(localStorage.getItem(LS.sens))   || 1.2;  // Schwelle m/s²
+let steps = 0, measuring = false, calMode = false;
+let grav = 9.81, armed = true, lastStep = 0;
+let target = 0, reached = false;
+let hist = JSON.parse(localStorage.getItem(LS.hist) || "[]");
+
+// ---------- Helfer ----------
+const fmt = n => n.toFixed(1).replace(".", ",");
+const stepsToM = s => (s * stride) / 100;
+
+function refreshDisplay(){
+  const m = stepsToM(steps);
+  $("#mVal").textContent = fmt(m);
+  $("#stepVal").textContent = steps;
+  $("#strideVal").textContent = Math.round(stride);
+  $("#feetVal").textContent = Math.round(m * 3.281) + " ft";
+
+  if(target > 0){
+    const left = target - m;
+    if(left > 0.001){
+      $("#remain").textContent = "noch " + fmt(left) + " m bis " + fmt(target) + " m";
+    } else {
+      $("#remain").textContent = "Ziel " + fmt(target) + " m erreicht – Ball ablegen!";
+      if(measuring && !reached) signalReached();
+    }
+  } else {
+    $("#remain").textContent = "";
+  }
+}
+
+function signalReached(){
+  reached = true;
+  $("#measureCard").classList.add("reached");
+  if(navigator.vibrate) navigator.vibrate([120,60,120,60,200]);
+  beep();
+  $("#status").textContent = "🎯 Ziel erreicht – hier den Ball ablegen!";
+}
+
+// kurzer Ton
+let audioCtx = null;
+function beep(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    o.start(); o.stop(audioCtx.currentTime + 0.5);
+  }catch(e){}
+}
+
+// Zielauswahl
+function setTarget(v){
+  target = v;
+  document.querySelectorAll("#targets button").forEach(b =>
+    b.classList.toggle("on", parseFloat(b.dataset.t) === v));
+  if(v > 0){ $("#targetInput").value = ""; }
+  refreshDisplay();
+}
+document.querySelectorAll("#targets button").forEach(b =>
+  b.onclick = () => setTarget(parseFloat(b.dataset.t)));
+$("#targetInput").oninput = e => {
+  const v = parseFloat((e.target.value||"").replace(",", "."));
+  target = (v > 0) ? v : 0;
+  document.querySelectorAll("#targets button").forEach(x => x.classList.remove("on"));
+  if(!(v > 0)) document.querySelector('#targets button[data-t="0"]').classList.add("on");
+  refreshDisplay();
+};
+
+// ---------- Schritterkennung (Beschleunigungssensor) ----------
+function onMotion(e){
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if(!a) return;
+  const mag = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
+  grav = grav * 0.9 + mag * 0.1;          // gleitende Schwerkraft-Basis
+  const dyn = mag - grav;                  // dynamischer Anteil
+  const now = Date.now();
+  if(armed && dyn > sens && now - lastStep > 250){
+    steps++; lastStep = now; armed = false;
+    refreshDisplay();
+    if(navigator.vibrate) navigator.vibrate(8);
+  } else if(dyn < sens * 0.4){
+    armed = true;                          // bereit für nächsten Schritt
+  }
+}
+
+async function ensureMotion(){
+  if(typeof DeviceMotionEvent !== "undefined" &&
+     typeof DeviceMotionEvent.requestPermission === "function"){
+    try{
+      const p = await DeviceMotionEvent.requestPermission();
+      if(p !== "granted"){ return false; }
+    }catch(err){ return false; }
+  }
+  window.addEventListener("devicemotion", onMotion);
+  return true;
+}
+
+// ---------- Messen ----------
+async function startMeasure(){
+  try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch(e){}
+  const ok = await ensureMotion();
+  steps = 0; armed = true; lastStep = 0; grav = 9.81; reached = false;
+  $("#measureCard").classList.remove("reached");
+  refreshDisplay();
+  measuring = true;
+  $("#pulse").classList.add("live");
+  $("#mainBtn").textContent = "⏹ Stopp";
+  $("#mainBtn").classList.add("stop");
+  $("#adjustBox").style.display = "flex";
+  $("#saveRow").style.display = "none";
+  $("#status").textContent = ok ? "Läuft – geh vom Ball zum Loch" :
+    "Sensor nicht verfügbar – nutze +/– oder manuell";
+}
+function stopMeasure(){
+  measuring = false;
+  window.removeEventListener("devicemotion", onMotion);
+  $("#pulse").classList.remove("live");
+  $("#mainBtn").textContent = "▶︎ Neue Messung";
+  $("#mainBtn").classList.remove("stop");
+  $("#saveRow").style.display = steps>0 ? "flex" : "none";
+  $("#status").textContent = steps>0 ? "Stimmt's? Korrigiere ggf. mit +/–, dann speichern."
+                                     : "Keine Schritte erkannt.";
+}
+$("#mainBtn").onclick = () => measuring ? stopMeasure() : startMeasure();
+$("#plus").onclick  = () => { steps++; refreshDisplay(); };
+$("#minus").onclick = () => { if(steps>0){ steps--; refreshDisplay(); } };
+
+$("#resetBtn").onclick = () => {
+  steps = 0; reached = false;
+  $("#measureCard").classList.remove("reached");
+  refreshDisplay();
+  $("#saveRow").style.display = "none";
+  $("#adjustBox").style.display = "none";
+  $("#mainBtn").textContent = "▶︎ Start – jetzt abschreiten";
+  $("#status").textContent = "Ziel wählen oder „frei" – dann Start";
+};
+$("#saveBtn").onclick = () => {
+  addEntry(stepsToM(steps), steps, "");
+  $("#resetBtn").onclick();
+};
+
+// ---------- Kalibrierung ----------
+$("#calBtn").onclick = async () => {
+  if(!calMode){
+    const ok = await ensureMotion();
+    if(!ok){ $("#calStatus").textContent = "Sensor nicht verfügbar."; return; }
+    steps = 0; armed = true; lastStep = 0; grav = 9.81; calMode = true;
+    $("#calBtn").textContent = "⏹ Kalibrierung stoppen";
+    $("#calBtn").classList.add("stop");
+    $("#calStatus").textContent = "Geh jetzt die Strecke ab …";
+  } else {
+    window.removeEventListener("devicemotion", onMotion);
+    calMode = false;
+    $("#calBtn").textContent = "▶︎ Kalibrierung starten";
+    $("#calBtn").classList.remove("stop");
+    const dist = parseFloat($("#calM").value.replace(",", "."));
+    if(steps > 0 && dist > 0){
+      stride = Math.round((dist * 100) / steps);
+      $("#strideInput").value = stride;
+      localStorage.setItem(LS.stride, stride);
+      refreshDisplay();
+      $("#calStatus").textContent = `${steps} Schritte auf ${fmt(dist)} m → Schrittlänge ${stride} cm gespeichert ✓`;
+    } else {
+      $("#calStatus").textContent = "Keine Schritte erkannt – nochmal versuchen.";
+    }
+    steps = 0;
+  }
+};
+
+// ---------- Manuell ----------
+let manMode = "m";
+$("#tabM").onclick = () => { manMode="m"; $("#tabM").classList.add("on"); $("#tabS").classList.remove("on"); $("#manMBox").style.display=""; $("#manSBox").style.display="none"; };
+$("#tabS").onclick = () => { manMode="s"; $("#tabS").classList.add("on"); $("#tabM").classList.remove("on"); $("#manSBox").style.display=""; $("#manMBox").style.display="none"; };
+$("#manSave").onclick = () => {
+  const note = $("#manNote").value.trim();
+  if(manMode==="m"){
+    const m = parseFloat(($("#manM").value||"").replace(",", "."));
+    if(m>0){ addEntry(m, Math.round(m*100/stride), note); $("#manM").value=""; $("#manNote").value=""; }
+  } else {
+    const s = parseInt($("#manS").value,10);
+    if(s>0){ addEntry(stepsToM(s), s, note); $("#manS").value=""; $("#manNote").value=""; }
+  }
+};
+
+// ---------- Verlauf ----------
+function addEntry(meters, st, note){
+  hist.unshift({ m:+meters.toFixed(2), s:st, note:note||"", t:Date.now() });
+  localStorage.setItem(LS.hist, JSON.stringify(hist));
+  renderHist();
+}
+function renderHist(){
+  const ul = $("#hist"); ul.innerHTML = "";
+  $("#histEmpty").style.display = hist.length ? "none" : "block";
+  $("#clearBtn").style.display = hist.length ? "block" : "none";
+  hist.forEach((h,i) => {
+    const d = new Date(h.t);
+    const time = d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+
+                 d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    const li = document.createElement("li");
+    li.innerHTML =
+      `<div><div class="d">${fmt(h.m)} m</div>
+       <div class="meta">${h.s} Schritte · ${time}${h.note?" · ":""}<span class="lbl">${escapeHtml(h.note)}</span></div></div>
+       <button class="del" data-i="${i}">✕</button>`;
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll(".del").forEach(b => b.onclick = () => {
+    hist.splice(+b.dataset.i,1); localStorage.setItem(LS.hist, JSON.stringify(hist)); renderHist();
+  });
+  // Zusammenfassung
+  $("#sumCount").textContent = hist.length;
+  if(hist.length){
+    const ms = hist.map(h=>h.m);
+    $("#sumAvg").textContent = fmt(ms.reduce((a,b)=>a+b,0)/ms.length)+" m";
+    $("#sumMax").textContent = fmt(Math.max(...ms))+" m";
+  } else { $("#sumAvg").textContent="–"; $("#sumMax").textContent="–"; }
+}
+$("#clearBtn").onclick = () => { if(confirm("Ganzen Verlauf löschen?")){ hist=[]; localStorage.setItem(LS.hist,"[]"); renderHist(); } };
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ---------- Einstellungen binden ----------
+$("#strideInput").value = stride;
+$("#sens").value = sens;
+$("#strideInput").oninput = e => { const v=parseInt(e.target.value,10); if(v>20&&v<140){ stride=v; localStorage.setItem(LS.stride,v); refreshDisplay(); } };
+$("#sens").oninput = e => { sens=parseFloat(e.target.value); localStorage.setItem(LS.sens,sens); };
+
+// ---------- Start ----------
+refreshDisplay();
+renderHist();
+</script>
+</body>
+</html>
